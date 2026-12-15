@@ -13,11 +13,13 @@
 //   fov = 0 normal ... 1 bem aberto (ela cresce e as camadas se afastam)
 //   px, py = pra onde o parallax puxa (-1 a 1)
 
+// img = imagem de fundo do botão (public/menu/). A imagem fica à esquerda e some em gradiente pra direita, onde vai o texto.
+// Pode ser pixel art pequena (ex.: 96×36): ela é aumentada sem borrar. Sem img, aparece o ícone.
 export const BOTOES = [
-  { id: 'galeria', nome: 'Gallery', sub: 'art for sale', icone: 'galeria', anim: 'cruza', foco: { x: 0.26, y: 0, fov: 0.15, px: 0.7, py: 0 } },
-  { id: 'custom', nome: 'Customize', sub: 'colors, scene, sprites', icone: 'pincel', anim: 'desce', foco: { x: -0.2, y: 0, fov: 0.3, px: -0.5, py: 0 } },
-  { id: 'comissao', nome: 'Commissions', sub: 'art, edits & websites', icone: 'pena', anim: 'vira', foco: { x: -0.16, y: 0, fov: 0.3, px: -0.2, py: -0.4 } },
-  { id: 'sobre', nome: 'About me', sub: 'who made this', icone: 'balao', anim: 'dialogo', foco: { x: 0, y: -0.08, fov: 0.55, px: 0, py: 0.35 } },
+  { id: 'galeria', img: '/menu/galeria.png', nome: 'Gallery', sub: 'art for sale', icone: 'galeria', anim: 'cruza', foco: { x: 0.26, y: 0, fov: 0.15, px: 0.7, py: 0 } },
+  { id: 'custom', img: '/menu/custom.png', nome: 'Customize', sub: 'colors, scene, sprites', icone: 'pincel', anim: 'desce', foco: { x: -0.2, y: 0, fov: 0.3, px: -0.5, py: 0 } },
+  { id: 'comissao', img: '/menu/comissao.png', nome: 'Commissions', sub: 'art, edits & websites', icone: 'pena', anim: 'vira', foco: { x: -0.16, y: 0, fov: 0.3, px: -0.2, py: -0.4 } },
+  { id: 'sobre', img: '/menu/sobre.png', nome: 'About me', sub: 'who made this', icone: 'balao', anim: 'dialogo', foco: { x: 0, y: -0.08, fov: 0.55, px: 0, py: 0.35 } },
 ]
 //   y   = sobe/desce a Komi (fração da altura, negativo = sobe). Útil quando a câmera chega perto do rosto.
 
@@ -27,7 +29,7 @@ export const BOTOES = [
 //   inclina  = graus de inclinação (positivo = "/", negativo = "\\")
 export const PLATAFORMA = {
   margem: 0.06, // distância da borda da tela
-  menu: { lado: 'dir', w: 0.22, min: 250, max: 320, inclina: 7 },
+  menu: { lado: 'dir', w: 0.25, min: 290, max: 370, inclina: 7 },
   galeria: { lado: 'esq', w: 0.4, min: 300, max: 560, inclina: -7 },
   custom: { lado: 'dir', w: 0.34, min: 290, max: 480, inclina: 7 },
   comissao: { lado: 'dir', w: 0.32, min: 300, max: 460, inclina: -7 },
@@ -43,6 +45,12 @@ export const REDES = [
 
 // Botão de apoio (Ko-fi, Buy Me a Coffee...). Troque o link quando criar a conta.
 export const APOIO = { texto: 'Support my work', url: 'https://ko-fi.com/' }
+
+// Travar um nome (só quem tem o código edita). A pessoa paga pelo link e você trava no painel (#admin) e manda o código.
+export const TRAVA = { preco: '$1', url: 'https://ko-fi.com/' }
+
+// Telas que mostram a Komi ORIGINAL (sem os sprites/posições trocados pelo visitante)
+export const TELAS_KOMI_ORIGINAL = ['comissao']
 
 // foco no menu inicial
 export const FOCO_MENU = { x: -0.08, y: 0, fov: 0, px: 0, py: 0 }

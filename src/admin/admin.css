@@ -1,0 +1,64 @@
+/* painel de admin: mesmas cores e fonte do site, só que direto ao ponto */
+.adm { --ink: #1a1030; --bg: #221640; --card: #2d1f55; --ac: #ff4f8b; --ac2: #a58cff; --txt: #fff6e8;
+  min-height: 100vh; overflow: auto; color: var(--txt); background: var(--bg); font-family: 'Pixelify Sans', ui-monospace, monospace; }
+.adm button, .adm input, .adm select { font: inherit; color: inherit; }
+.adm button { padding: 6px 12px; background: var(--card); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.adm button:hover:not(:disabled) { background: var(--ac); color: var(--ink); }
+.adm button:disabled { opacity: .45; cursor: default; }
+.adm input:not([type=checkbox]), .adm select { padding: 6px 8px; background: rgb(0 0 0 / .3); border: 2px solid var(--ink); min-width: 0; }
+.adm input:focus, .adm select:focus { outline: 2px solid var(--ac2); outline-offset: 1px; }
+.adm a { color: var(--ac2); }
+
+.adm-top { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--ink); }
+.adm-top h1 { margin: 0 auto 0 0; font-size: 22px; font-weight: 600; }
+.adm-email { font-size: 14px; opacity: .7; }
+.adm-main { max-width: 900px; margin: 0 auto; padding: 28px 24px 80px; }
+
+.adm-login { display: flex; flex-direction: column; gap: 14px; max-width: 320px; margin: 10vh auto 0; }
+.adm-login label { display: flex; flex-direction: column; gap: 4px; }
+.adm-erro { color: var(--ac); margin: 0; }
+
+.adm-barra { display: flex; align-items: center; gap: 12px; }
+.adm-barra h2 { margin: 0 auto 0 0; font-size: 26px; }
+.adm-barra small { font-size: 15px; opacity: .6; font-weight: 400; }
+.adm-dica { margin: 6px 0 18px; font-size: 14px; opacity: .6; }
+.adm-aviso { position: sticky; top: 10px; z-index: 2; padding: 8px 12px; background: var(--ac2); color: var(--ink); border: 3px solid var(--ink); }
+.adm-vazio { padding: 40px; text-align: center; opacity: .6; }
+.adm-galeria.is-drop .adm-lista, .adm-galeria.is-drop .adm-vazio { outline: 3px dashed var(--ac); outline-offset: 8px; }
+
+.adm-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.adm-obra { display: grid; grid-template-columns: 96px 1fr auto; gap: 14px; padding: 12px; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.adm-obra.is-rascunho { border-style: dashed; background: rgb(45 31 85 / .55); }
+.adm-thumb { display: grid; place-items: center; width: 96px; height: 96px; background: rgb(0 0 0 / .3); border: 2px solid var(--ink); cursor: pointer; overflow: hidden; font-size: 12px; opacity: .9; }
+.adm-thumb:hover { outline: 2px solid var(--ac); }
+.adm-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.adm-campos { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.adm-titulo { font-size: 18px; }
+.adm-linha { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.adm-linha input { width: 110px; }
+.adm-check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.adm-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.adm-acoes .adm-salvar, .adm-acoes .adm-apagar { grid-column: span 2; }
+.adm-acoes .adm-salvar:not(:disabled) { background: var(--ac2); color: var(--ink); }
+.adm-acoes .adm-apagar:hover { background: #ff3b3b; }
+
+@media (max-width: 620px) {
+  .adm-obra { grid-template-columns: 72px 1fr; }
+  .adm-thumb { width: 72px; height: 72px; }
+  .adm-acoes { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
+  .adm-acoes .adm-salvar, .adm-acoes .adm-apagar { grid-column: span 1; }
+}
+
+.adm-abas { display: flex; gap: 8px; margin-bottom: 22px; }
+.adm-abas button.is-on { background: var(--ac); color: var(--ink); }
+.adm-busca { display: flex; gap: 6px; }
+.adm-nome { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.adm-nome.is-rascunho { border-style: dashed; opacity: .75; }
+.adm-nome-top { display: flex; align-items: baseline; gap: 12px; }
+.adm-nome-top strong { font-size: 19px; font-weight: 600; }
+.adm-meta { font-size: 13px; opacity: .65; }
+.adm-nome-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-minis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-minis img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; background: rgb(0 0 0 / .3); border: 2px solid var(--ink); }
+.adm-versoes { list-style: none; margin: 4px 0 0; padding: 8px 0 0; border-top: 2px dashed rgb(255 255 255 / .15); display: flex; flex-direction: column; gap: 8px; }
+.adm-versoes li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

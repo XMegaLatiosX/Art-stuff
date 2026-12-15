@@ -1,54 +1,54 @@
 {
-  "rosto": {
-    "x": 0,
-    "y": 9
-  },
   "corpo": {
     "x": 0,
-    "y": 5
-  },
-  "cabelo-tras": {
-    "x": 0,
-    "y": 16
-  },
-  "ahoge": {
-    "x": 0,
-    "y": 21
-  },
-  "olho-esquerdo": {
-    "x": 0,
-    "y": 21
-  },
-  "olho-direito": {
-    "x": 0,
-    "y": 21
-  },
-  "olhos-fundo": {
-    "x": 0,
-    "y": 21
-  },
-  "olhos": {
-    "x": 0,
-    "y": 21
-  },
-  "boca": {
-    "x": 0,
-    "y": 22
-  },
-  "sobrancelhas": {
-    "x": 0,
-    "y": 22
-  },
-  "bochechas": {
-    "x": 0,
-    "y": 22
-  },
-  "extra": {
-    "x": 0,
-    "y": 22
+    "y": -4
   },
   "franja": {
     "x": 0,
-    "y": 2
+    "y": -6
+  },
+  "rosto": {
+    "x": 0,
+    "y": -1
+  },
+  "boca": {
+    "x": 0,
+    "y": 13
+  },
+  "bochechas": {
+    "x": 0,
+    "y": 13
+  },
+  "extra": {
+    "x": 0,
+    "y": 13
+  },
+  "zzz": {
+    "x": 0,
+    "y": 13
+  },
+  "olho-esquerdo": {
+    "x": 0,
+    "y": 13
+  },
+  "olho-direito": {
+    "x": 0,
+    "y": 13
+  },
+  "olhos-fundo": {
+    "x": 0,
+    "y": 13
+  },
+  "olhos": {
+    "x": 0,
+    "y": 13
+  },
+  "sobrancelhas": {
+    "x": 0,
+    "y": 14
+  },
+  "cabelo-tras": {
+    "x": 0,
+    "y": 8
   }
 }

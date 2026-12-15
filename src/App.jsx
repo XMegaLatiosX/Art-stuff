@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createLayers, drawScene, composite } from './scene/render'
+import { modoOriginal as modoOriginalPos } from './scene/posicoes'
 import { loadSprites, QUADRO, CABECA, RES_PERSONAGEM as R } from './scene/sprites'
 import { carregar as carregarPosicoes, get as posicao } from './scene/posicoes'
 import Editor from './Editor'
@@ -301,12 +302,14 @@ export default function App() {
     },
     canvas: () => canvas.current,
     detalhado: (on) => { if (live.current.st) live.current.st.detalhado = on },
-    // troca de sprites pela customização (só nesta aba do navegador, até ter banco de dados)
-    sprite: (slot) => { const sp = live.current.st.sprites; return sp && (slot.grupo === 'base' ? sp.base[slot.k] : sp.expr[slot.expr]?.[slot.k]) },
-    trocarSprite: (slot, file) => new Promise((ok) => {
+    // troca de sprites pela customização. `fonte` = arquivo do computador ou URL (sprite salvo no banco)
+    sprite: (slot) => { const sp = live.current.st?.sprites; return sp && (slot.grupo === 'base' ? sp.base[slot.k] : sp.expr[slot.expr]?.[slot.k]) },
+    spritesProntos: () => !!live.current.st?.sprites,
+    trocarSprite: (slot, fonte) => new Promise((ok) => {
       const sp = live.current.st.sprites
-      if (!sp || !file) return ok(false)
+      if (!sp || !fonte) return ok(false)
       const img = new Image()
+      if (typeof fonte === 'string') img.crossOrigin = 'anonymous' // a paleta lê os pixels, precisa de CORS
       img.onload = () => {
         const alvo = slot.grupo === 'base' ? sp.base : (sp.expr[slot.expr] ??= {})
         sp.originais ??= {}
@@ -316,7 +319,7 @@ export default function App() {
         ok(true)
       }
       img.onerror = () => ok(false)
-      img.src = URL.createObjectURL(file)
+      img.src = typeof fonte === 'string' ? fonte : URL.createObjectURL(fonte)
     }),
     restaurarSprite: (slot) => {
       const sp = live.current.st.sprites
@@ -325,6 +328,32 @@ export default function App() {
       const alvo = slot.grupo === 'base' ? sp.base : sp.expr[slot.expr]
       alvo[slot.k] = sp.originais[chave]
       delete sp.originais[chave]
+    },
+    // tira todas as trocas de sprite (ao abrir outro nome)
+    restaurarTudo: () => {
+      const sp = live.current.st?.sprites
+      if (!sp?.originais) return
+      for (const [chave, img] of Object.entries(sp.originais)) {
+        const [grupo, expr, k] = chave.split(':')
+        const alvo = grupo === 'base' ? sp.base : sp.expr[expr]
+        if (alvo) alvo[k] = img
+      }
+      sp.originais = {}
+      sp.guardados = null
+    },
+    // telas como as comissões mostram a Komi original: guarda as trocas, põe as originais e depois devolve
+    modoOriginal: (on) => {
+      modoOriginalPos(on)
+      const sp = live.current.st?.sprites
+      if (!sp?.originais) return
+      const slot = (chave) => { const [grupo, expr, k] = chave.split(':'); return grupo === 'base' ? [sp.base, k] : [sp.expr[expr], k] }
+      if (on && !sp.guardados) {
+        sp.guardados = {}
+        for (const [chave, img] of Object.entries(sp.originais)) { const [alvo, k] = slot(chave); if (!alvo) continue; sp.guardados[chave] = alvo[k]; alvo[k] = img }
+      } else if (!on && sp.guardados) {
+        for (const [chave, img] of Object.entries(sp.guardados)) { const [alvo, k] = slot(chave); if (alvo) alvo[k] = img }
+        sp.guardados = null
+      }
     },
     talk: (on) => { live.current.st.talking = on },
     palette, setPalette, day, setDay: (v) => { if (cycle) toggleCycle(); setDay(v) }, cycle, toggleCycle, expr: forced, pasta: PASTA,

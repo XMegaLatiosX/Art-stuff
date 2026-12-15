@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { get, set, salvar, editor } from '../scene/posicoes'
+import { db } from '../db/supabase'
+import { meus, chaveSlot, subirSprite, aplicar } from '../db/nicks'
+
 
 /*
   Aba "Sprites" da customização: troca as peças da Komi por imagens do computador e ajusta a posição.
@@ -44,7 +47,7 @@ function thumb(img) {
   return url
 }
 
-export default function AbaSprites({ api, peca, setPeca, hv }) {
+export default function AbaSprites({ api, peca, setPeca, hv, mk }) {
   const [, force] = useState(0)
   const [msg, setMsg] = useState('')
   const file = useRef(null)
@@ -54,8 +57,13 @@ export default function AbaSprites({ api, peca, setPeca, hv }) {
   const posIds = atual.pos ?? [atual.id]
   const pos = get(posIds[0])
 
+  const guardarPos = () => {
+    posIds.forEach((id) => { meus.pos[id] = get(id) })
+    mk.mudou()
+  }
   const mover = (dx, dy) => {
     posIds.forEach((id) => { const p = get(id); set(id, p.x + dx, p.y + dy) })
+    guardarPos()
     setMsg(''); force((n) => n + 1)
   }
 
@@ -77,9 +85,23 @@ export default function AbaSprites({ api, peca, setPeca, hv }) {
   useEffect(() => { const id = setTimeout(() => force((n) => n + 1), 600); return () => clearTimeout(id) }, [])
 
   const trocar = async (f) => {
+    if (!f) return
     const ok = await api.trocarSprite(slot(atual), f)
-    setMsg(ok ? 'Replaced (only on this device for now)' : "Couldn't open that image")
+    if (!ok) { setMsg("Couldn't open that image"); return }
     force((n) => n + 1)
+    if (!db) { setMsg('Replaced (only on this device for now)'); return }
+    setMsg('Uploading...')
+    try {
+      meus.sprites[chaveSlot(slot(atual))] = await subirSprite(f)
+      mk.mudou()
+      setMsg(mk.nome ? 'Replaced. Hit Save above to keep it.' : 'Replaced. Give your Komi a name to keep it.')
+    } catch (e) { setMsg(`Replaced here, but couldn't upload: ${e.message}`) }
+  }
+  const desfazer = () => {
+    api.restaurarSprite(slot(atual))
+    delete meus.sprites[chaveSlot(slot(atual))]
+    mk.mudou()
+    setMsg(''); force((n) => n + 1)
   }
 
   return (
@@ -100,25 +122,29 @@ export default function AbaSprites({ api, peca, setPeca, hv }) {
         <p className="mname">{atual.nome}{atual.grupo === 'expr' && <span className="msub"> · {pasta}</span>}</p>
         <div className="mpeca-row">
           <button className="mchip" {...hv} onClick={() => file.current?.click()}>Replace image</button>
-          <button className="mchip" {...hv} onClick={() => { api.restaurarSprite(slot(atual)); setMsg(''); force((n) => n + 1) }}>Undo</button>
+          <button className="mchip" {...hv} onClick={desfazer}>Undo</button>
           <input ref={file} type="file" accept="image/png,image/*" hidden onChange={(e) => { trocar(e.target.files[0]); e.target.value = '' }} />
         </div>
         <div className="mpeca-row">
           <div className="mdpad">
             <span /><button {...hv} onClick={() => mover(0, -1)}>▲</button><span />
             <button {...hv} onClick={() => mover(-1, 0)}>◀</button>
-            <button {...hv} onClick={() => { posIds.forEach((id) => set(id, 0, 0)); force((n) => n + 1) }} title="reset position">●</button>
+            <button {...hv} onClick={() => { posIds.forEach((id) => set(id, 0, 0)); guardarPos(); force((n) => n + 1) }} title="reset position">●</button>
             <button {...hv} onClick={() => mover(1, 0)}>▶</button>
             <span /><button {...hv} onClick={() => mover(0, 1)}>▼</button><span />
           </div>
           <div className="mpeca-info">
             <span>x {pos.x}, y {pos.y}</span>
             <span className="msub">arrow keys move it, Shift = 5px</span>
-            <button className="mchip" {...hv} onClick={async () => setMsg(await salvar())}>Save positions</button>
+            {import.meta.env.DEV && <button className="mchip" {...hv} onClick={async () => setMsg(await salvar())} title="grava no posicoes.json do projeto (só no npm run dev)">Save to project</button>}
           </div>
         </div>
         {msg && <p className="mhint">{msg}</p>}
         {atual.grupo === 'expr' && <p className="mhint">Face parts follow the expression picked in the Face tab.</p>}
+        <button className="mchip mreset" {...hv} onClick={async () => {
+          if (!window.confirm('Put the original Komi back?')) return
+          await aplicar({}, api); mk.mudou(); force((n) => n + 1)
+        }}>Back to original</button>
       </div>
     </div>
   )

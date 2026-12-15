@@ -46,7 +46,7 @@ Plataforma inclinada à direita com 4 botões: Gallery, Customize, Commissions e
 - Comissões: cada tipo mostra uma prévia na cena (moldura no rosto, chibi, corpo inteiro, só o cenário, animação, edit com equalizador, telinha de site).
   As imagens de prévia ficam em `public/comissoes/` e as de agora são placeholder: é só substituir os PNGs com o mesmo nome.
 - Customize > Sprites: troca qualquer peça da Komi por uma imagem do computador e move com as setas. A imagem nova só vale
-  naquela aba do navegador por enquanto (não tem banco de dados). "Save positions" grava em `public/sprites/posicoes.json`.
+  naquela aba do navegador por enquanto (não tem banco de dados). com banco configurado, dá pra salvar num nome (ver Banco de dados). "Save to project" (só no `npm run dev`) grava as posições em `public/sprites/posicoes.json`.
 - A Komi agora tem o dobro de resolução do cenário (`RES_PERSONAGEM` em `src/scene/sprites.js`), por isso aparece com metade do tamanho.
   Redesenhada com o dobro de pixels (112×166), ela volta ao tamanho antigo com mais detalhe.
 - Pixel art sem mixel: tudo é aumentado por números inteiros de pixels de tela (o zoom/FOV pula de 4 pra 5 pra 6 pixels).
@@ -58,3 +58,34 @@ Plataforma inclinada à direita com 4 botões: Gallery, Customize, Commissions e
 - Sprites finais: Komi em 112×166, `public/comissoes/` (chibi, corpo inteiro, animação, extra-1..3, extra-chibi-1..3, pet) e `public/sprites/cenario-detalhado/`.
 - Layout de celular em pé (a Komi ainda fica grande e o menu cobre parte dela).
 - Link do Ko-fi no botão Support (`APOIO` em `src/menu/config.js`).
+
+## Banco de dados (Supabase)
+
+Guarda a **galeria** (você cadastra pelo painel de admin) e os **nomes da Komi**: o visitante dá um nome pra Komi
+customizada (paleta, céu, ciclo, expressão, posições e sprites) e qualquer pessoa que abrir esse nome vê e pode editar.
+Toda edição vira uma versão no histórico (dá pra voltar). Nome travado só edita quem tem o código.
+Sem nome, a customização fica só no navegador (rascunho). Sem Supabase configurado, o site funciona igual a antes.
+
+A customização só muda a Komi da tela principal. Nas telas da lista `TELAS_KOMI_ORIGINAL` (config.js, hoje só
+as comissões) aparece sempre a Komi original do projeto.
+
+Dá pra usar o MESMO projeto do Supabase do xmegalatiosx: tudo da Komi tem prefixo `komi_` / `komi-`, nada colide.
+
+Passo a passo (uma vez só):
+1. **SQL Editor**: abre `supabase/setup.sql`, troca `SEU_EMAIL@exemplo.com` pelo e-mail do seu login de admin e clica em Run.
+2. **Authentication > Sign In / Providers**: "Allow anonymous sign-ins" ligado (no projeto do xmegalatiosx já está, por causa do mural).
+3. **Authentication > Users**: o seu usuário de admin precisa existir com esse e-mail (se já tem um do xmegalatiosx com o mesmo e-mail, serve).
+4. **Project Settings > API**: copia a Project URL e a anon public key. Copia `.env.example` pra `.env.local` e cola lá.
+5. `npm install` e `npm run dev`. Painel: `localhost:5173/#admin`.
+6. Na Vercel: Settings > Environment Variables com as mesmas duas variáveis e um novo deploy.
+
+Painel (`/#admin`):
+- **Galeria**: "+ Nova arte" ou arrasta imagens; entram como rascunho, marca "No site" e salva.
+- **Nomes**: mais recentes primeiro, com miniatura dos sprites que subiram. Dá pra ver o histórico e voltar uma versão,
+  bloquear (ninguém vê nem edita), apagar e **travar com código**.
+
+Travar um nome (venda por $1): a pessoa paga pelo link em `TRAVA` (config.js, hoje Ko-fi) dizendo o nome; você entra no
+painel > Nomes > "Travar com código", inventa um código e manda pra ela. Ela digita o código uma vez e o navegador lembra.
+
+Obs.: no plano grátis o projeto pausa se ficar 1 semana sem acesso; reativa no painel do Supabase.
+O `.env.local` não vai pro GitHub (está no `.gitignore`).

@@ -39,12 +39,29 @@ export function set(id, x, y) {
   else POS[id] = { x, y }
 }
 
+// posições do projeto (do posicoes.json), sem as mudanças do visitante
+const BASE = {}
 export async function carregar() {
   try {
     const r = await fetch(import.meta.env.BASE_URL + 'sprites/posicoes.json', { cache: 'no-store' })
-    if (r.ok) Object.assign(POS, await r.json())
+    if (r.ok) { const j = await r.json(); Object.assign(BASE, structuredClone(j)); Object.assign(POS, j) }
   } catch { /* sem arquivo ainda: tudo na posição padrão */ }
 }
+
+// Telas que mostram a Komi original (comissões etc.): troca as posições do visitante pelas do projeto e depois devolve
+let guardadas = null
+export function modoOriginal(on) {
+  if (on && !guardadas) {
+    guardadas = structuredClone(POS)
+    for (const k of Object.keys(POS)) delete POS[k]
+    Object.assign(POS, structuredClone(BASE))
+  } else if (!on && guardadas) {
+    for (const k of Object.keys(POS)) delete POS[k]
+    Object.assign(POS, guardadas)
+    guardadas = null
+  }
+}
+export const posicoesBase = () => BASE
 
 // Salva no projeto (só funciona com npm run dev). Se não der, baixa o arquivo pra você colocar em public/sprites.
 export async function salvar() {

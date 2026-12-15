@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icone from './Icone'
-import { BOTOES, FOCO_MENU, ABAS_CUSTOM, GALERIA, COMISSOES, DIALOGO, PLATAFORMA, REDES, APOIO } from './config'
+import { BOTOES, FOCO_MENU, ABAS_CUSTOM, GALERIA, COMISSOES, DIALOGO, PLATAFORMA, REDES, APOIO, TELAS_KOMI_ORIGINAL } from './config'
 import Vitrine, { Extras } from './Vitrine'
+import { useMinhaKomi, NomeKomi } from './NomeKomi'
+import { listarGaleria } from '../db/galeria'
 import AbaSprites from './AbaSprites'
 import { PALETTES } from '../scene/palette'
 import './menu.css'
@@ -40,9 +42,14 @@ export default function Menu({ api, visible, onEsconder }) {
   const [tipo, setTipo] = useState(0) // tipo de comissão aberto
   const [peca, setPeca] = useState('rosto') // peça escolhida na aba Sprites
   const [extras, setExtras] = useState({ personagem: 0, fundo: false, pet: false })
+  const mk = useMinhaKomi(api) // Komi com nome (salva no banco)
+  const [obras, setObras] = useState(GALERIA) // vem do banco quando tiver Supabase
+  useEffect(() => { listarGaleria().then(setObras) }, [])
 
   // fundo detalhado só vale enquanto a tela de comissões está aberta
   useEffect(() => { api.detalhado(view === 'comissao' && extras.fundo) }, [view, extras.fundo, api])
+  // comissões (e o que estiver em TELAS_KOMI_ORIGINAL) mostram a Komi original, sem as trocas do visitante
+  useEffect(() => { api.modoOriginal(TELAS_KOMI_ORIGINAL.includes(view)) }, [view, api])
   const busy = useRef(false)
   const pal = PALETTES[api.palette]
   const cores = { a: pal.iris, b: pal.hairLight }
@@ -169,13 +176,14 @@ export default function Menu({ api, visible, onEsconder }) {
       )),
       ...BOTOES.map((b, k) => item(b.id, (
         <button
-          className={`mbtn ${sel === k ? 'is-sel' : ''}`}
+          className={`mbtn ${b.img ? 'mbtn-img' : ''} ${sel === k ? 'is-sel' : ''}`}
           onPointerEnter={() => { setSel(k); api.hover(true) }}
           onPointerLeave={() => api.hover(false)}
           onClick={() => { api.press(); go(b.id) }}
         >
+          {b.img && <span className="mbg" style={{ backgroundImage: `url(${b.img})` }} aria-hidden="true" />}
           <span className="marrow">▶</span>
-          <span className="micon"><Icone nome={b.icone} size={40} {...cores} /></span>
+          {!b.img && <span className="micon"><Icone nome={b.icone} size={40} {...cores} /></span>}
           <span className="mtext"><span className="mname">{b.nome}</span><span className="msub">{b.sub}</span></span>
         </button>
       ), k === 0 ? 'mi-push' : '')),
@@ -200,14 +208,15 @@ export default function Menu({ api, visible, onEsconder }) {
     conteudo = [
       voltar,
       item('t', <p className="mtitle">Gallery</p>),
-      ...GALERIA.map((g) => item(g.titulo, (
+      ...(obras.length ? [] : [item('vazio', <p className="mhint">New pieces coming soon.</p>)]),
+      ...obras.map((g, k) => item(g.id ?? g.titulo, (
         <a className="mcard" href={g.link ?? '#'} target={g.link ? '_blank' : undefined} rel="noreferrer" onClick={(e) => { if (!g.link) e.preventDefault(); api.press() }} {...hv}>
-          <span className="mart" style={{ '--c1': g.cor[0], '--c2': g.cor[1] }}>
+          <span className="mart" style={{ '--c1': g.cor?.[0] ?? pal.hair, '--c2': g.cor?.[1] ?? (k % 2 ? pal.iris : pal.near) }}>
             {g.img && <img src={g.img} alt={g.titulo} />}
           </span>
           <span className="mtext">
             <span className="mname">{g.titulo}</span>
-            <span className="msub">{g.preco} · <span className={g.status === 'sold' ? 'msold' : 'mok'}>{g.status}</span></span>
+            <span className="msub">{g.preco && `${g.preco} · `}<span className={g.status === 'sold' ? 'msold' : 'mok'}>{g.status}</span></span>
           </span>
         </a>
       ))),
@@ -216,6 +225,7 @@ export default function Menu({ api, visible, onEsconder }) {
     conteudo = [
       voltar,
       item('t', <p className="mtitle">Customize</p>),
+      item('nome', <NomeKomi mk={mk} hv={hv} />),
       item('abas', (
         <div className="mtabs">
           {ABAS_CUSTOM.map((a) => (
@@ -242,7 +252,7 @@ export default function Menu({ api, visible, onEsconder }) {
           </div>
         )),
       ] : tab === 'sprites' ? [
-        item('sprites', <AbaSprites api={api} peca={peca} setPeca={setPeca} hv={hv} cores={cores} />),
+        item('sprites', <AbaSprites api={api} peca={peca} setPeca={setPeca} hv={hv} cores={cores} mk={mk} />),
       ] : [
         item('ceus', (
           <div className="mgrid mgrid-3">

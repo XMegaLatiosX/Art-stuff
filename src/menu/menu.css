@@ -253,3 +253,33 @@
   .mdialog { padding: 20px 16px 14px; }
   .mdtext { font-size: 17px; }
 }
+
+/* nome da Komi (salvar/abrir) */
+.mnome { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: rgb(0 0 0 / .25); border: 3px solid var(--ink); }
+.mnome .msub { margin: 0; font-size: 12px; line-height: 1.35; }
+.mnome-row { display: flex; gap: 6px; align-items: center; }
+.mnome input { flex: 1; min-width: 0; padding: 5px 8px; font: inherit; font-size: 14px; color: #fff6e8; background: rgb(0 0 0 / .35); border: 2px solid var(--ink); }
+.mnome input:focus { outline: 2px solid var(--ac); }
+.mnome-nome { flex: 1; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnome .mchip:disabled { opacity: .45; cursor: default; }
+.mtrava { color: var(--ac2); text-decoration: underline; }
+.mhist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow: auto; font-size: 13px; }
+.mhist li { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mreset { align-self: flex-start; }
+
+/* botões do menu principal com imagem de fundo: imagem à esquerda, some em gradiente; texto à direita */
+.mbtn-img { position: relative; overflow: hidden; min-height: 70px; padding: 10px 14px 10px 10px; isolation: isolate; }
+.mbtn-img .mbg { position: absolute; inset: 0; z-index: -1; background-repeat: no-repeat; background-size: auto 100%; background-position: left center;
+  image-rendering: pixelated; transition: transform .25s steps(4); }
+.mbtn-img .mbg::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--bg) 35%, transparent) 30%, color-mix(in srgb, var(--bg) 92%, transparent) 58%, var(--bg) 100%); }
+.mbtn-img:hover .mbg, .mbtn-img.is-sel .mbg { transform: scale(1.06); }
+.mbtn-img.is-sel .mbg::after, .mbtn-img:hover .mbg::after {
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--ac) 25%, transparent) 30%, color-mix(in srgb, var(--bg) 85%, var(--ac)) 58%, color-mix(in srgb, var(--bg) 80%, var(--ac)) 100%); }
+.mbtn-img .marrow { position: absolute; left: 8px; top: 50%; translate: 0 -50%; text-shadow: 2px 2px 0 var(--ink); }
+.mbtn-img .mtext { flex: 1; align-items: flex-end; text-align: right; }
+.mbtn-img .mname { text-shadow: 2px 2px 0 var(--ink); }
+.mbtn-img .msub { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(255 255 255 / .75); text-shadow: 1px 1px 0 var(--ink); }
+@media (max-width: 700px) {
+  .mbtn-img { min-height: 56px; padding: 7px 10px 7px 8px; }
+}
